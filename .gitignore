@@ -1,0 +1,7 @@
+/vc_probe
+*.o
+/dcd_read
+/dcd_tmds
+/libdcdsleep.so
+/tests/module.so
+/tests/harness

@@ -1,0 +1,31 @@
+#!/bin/sh
+# Undo install.sh: put the original Xservers link back and remove dcdsleep.
+# Run as root. X keeps running as it is until you restart it.
+
+DIR=@DIR@
+XDM=@XDM@
+
+TARGET=`cat "$DIR/original-target" 2>/dev/null`
+[ -n "$TARGET" ] || TARGET=Xservers.24bit
+if [ ! -f "$XDM/$TARGET" ]; then
+	echo "uninstall: $XDM/$TARGET is missing; nothing changed" >&2
+	exit 1
+fi
+
+NOW=`ls -l "$XDM/Xservers" 2>/dev/null | sed 's/.* -> //'`
+if [ "$NOW" = Xservers.dcdsleep ] || [ -z "$NOW" ]; then
+	ln -s "$TARGET" "$XDM/Xservers.new.$$" &&
+	mv -f "$XDM/Xservers.new.$$" "$XDM/Xservers" || {
+		rm -f "$XDM/Xservers.new.$$"
+		echo "uninstall: could not restore the link; nothing removed" >&2
+		exit 1
+	}
+	echo "Restored $XDM/Xservers -> $TARGET"
+else
+	echo "Xservers does not point to dcdsleep; leaving it as it is"
+fi
+
+rm -f "$XDM/Xservers.dcdsleep"
+rm -f "$DIR/libdcdsleep.so" "$DIR/dcd_tmds" "$DIR/dcdsleep-X" \
+	"$DIR/original-target" "$DIR/disable" "$DIR/uninstall.sh"
+rmdir "$DIR" && echo "Removed $DIR. Restart X to finish."

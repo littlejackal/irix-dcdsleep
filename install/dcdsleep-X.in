@@ -1,0 +1,22 @@
+#!/bin/sh
+# Start SGI's X script with the dcdsleep library loaded, so that the DVI links
+# are switched off when SGI's power-off step runs.
+#
+# Starts X exactly as before if the library is missing or does not load, or if
+# this file exists:  @DIR@/disable
+
+DIR=@DIR@
+LIB=$DIR/libdcdsleep.so
+
+if [ -r "$LIB" ] && [ ! -f "$DIR/disable" ]; then
+	# dcd_tmds without arguments only prints its usage and exits with 2.
+	_RLDN32_LIST=$LIB:DEFAULT "$DIR/dcd_tmds" >/dev/null 2>&1
+	if [ $? -eq 2 ]; then
+		_RLDN32_LIST=$LIB:DEFAULT
+		export _RLDN32_LIST
+	else
+		echo "dcdsleep: library does not load, starting X without it" >&2
+	fi
+fi
+
+exec @X@ ${1+"$@"}
