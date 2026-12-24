@@ -73,6 +73,20 @@ needed.
 Later versions install straight over this one. Keep a copy of the package off
 the SGI, so you can reinstall it after a reformat.
 
+### Install from the tar.gz instead
+
+If you would rather not use `inst`, `dcdsleep-1.0.0.tar.gz` has the same programs
+and its own scripts. Use one or the other, not both. As root:
+
+```sh
+gzip -dc dcdsleep-1.0.0.tar.gz | tar xf -
+cd dcdsleep-1.0.0
+./install.sh
+```
+
+Then reboot or restart X, and set the delays, as described here. To remove it, run
+`/usr/lib/dcdsleep/uninstall.sh` and restart X. Everything else is the same.
+
 ### Restart X without rebooting
 
 **This closes your desktop session.** As root, from a serial console or network
@@ -127,9 +141,10 @@ As root, from a serial console or network login:
 | --- | --- |
 | Screens stay dark | `/usr/lib/dcdsleep/dcd_tmds restore` |
 | Start X without the library | `chkconfig dcdsleep off`, then restart X |
-| Remove everything | `versions remove dcdsleep`, then restart X |
+| Remove the inst package | `versions remove dcdsleep`, then restart X |
+| Remove a tar.gz install | `/usr/lib/dcdsleep/uninstall.sh`, then restart X |
 
-Removing the package puts your original `Xservers` back. The start script runs X
+Removing it either way puts your original `Xservers` back. The start script runs X
 normally if the library is missing or does not load. Library errors go to
 `/var/X11/xdm/xdm-errors`, marked `dcdsleep:`.
 
@@ -143,7 +158,7 @@ cd package
 ```
 
 It compiles everything, runs the tests against pretend registers, and leaves the
-`.tardist` in that folder. At the top of `build.sh`, `VERSION` is the release
+`.tardist` and `.tar.gz` in that folder. At the top of `build.sh`, `VERSION` is the release
 number and `BUILD` is the whole number that `inst` compares. `BUILD` must go up
 every time.
 

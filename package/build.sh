@@ -1,6 +1,7 @@
 #!/bin/sh
 # Build the dcdsleep inst package. Run on IRIX from this folder; no root needed.
-# Leaves dcdsleep-VERSION.tardist here.
+# Leaves dcdsleep-VERSION.tardist and dcdsleep-VERSION.tar.gz here. The tar.gz
+# has the same files, with scripts to install them without inst.
 #
 # VERSION is the release, X.Y.Z; below 1.0.0 is pre-release. inst only compares
 # whole numbers, so it gets BUILD instead: YYMMDDNNN, where NNN counts that
@@ -49,3 +50,5 @@ cp "$WORK/dist/inst.README" "$WORK/dist/swmgr.README" || fail "could not add the
 (cd "$WORK/dist" && tar cf - *) >"$OUT" || fail "tar failed"
 rm -rf "$WORK"
 echo "Built $OUT (inst version $BUILD)"
+
+tarball/make.sh $VERSION

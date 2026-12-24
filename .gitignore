@@ -6,3 +6,4 @@
 /tests/module.so
 /tests/harness
 /package/*.tardist
+/package/*.tar.gz
