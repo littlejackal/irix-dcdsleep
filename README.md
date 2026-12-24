@@ -32,6 +32,10 @@ v1.0.0. Tested on one machine only:
 | Logout with the links off, video format changes | not yet tested |
 
 > [!WARNING]
+>
+> Aggressively vibecoded on Christmas eve. Do you trust your expensive DCD Odyssey to
+> code written by a robot and someone potentially dying of turkey overdose?
+> 
 > It relies on an undocumented driver command and hardware register, worked out
 > by studying the IRIX 6.5.30 kernel and X server. **It writes to graphics
 > hardware. Use it at your own risk**, and only if you can get a root shell
