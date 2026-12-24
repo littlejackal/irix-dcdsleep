@@ -82,5 +82,5 @@ mv -f "$XDM/Xservers.new.$$" "$XDM/Xservers" || {
 rm -rf "$WORK"
 
 echo "Installed. It takes effect the next time X starts."
-echo "  turn off: touch $DIR/disable, then restart X"
+echo "  turn off: chkconfig -f dcdsleep off, then restart X"
 echo "  remove:   $DIR/uninstall.sh, then restart X"

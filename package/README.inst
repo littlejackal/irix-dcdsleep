@@ -1,0 +1,19 @@
+dcdsleep v@VERSION@: monitor sleep for the Odyssey Dual Channel Display
+
+RESTART NEEDED: monitor sleep starts working only after you restart X or
+reboot. Logging out is not enough.
+
+After installing, look for "dcdsleep: active the next time X starts" in the
+output. If it says NOT active, X will start as it did before.
+
+To switch it off or on, run this as root, then restart X or reboot:
+
+    chkconfig dcdsleep off
+    chkconfig dcdsleep on
+
+Set the delays in the Screen Saver control panel, with the power saver on.
+
+If the screens ever stay dark, run this as root from a serial console or
+network login:
+
+    /usr/lib/dcdsleep/dcd_tmds restore

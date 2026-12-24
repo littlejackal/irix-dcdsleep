@@ -3,12 +3,19 @@
 # are switched off when SGI's power-off step runs.
 #
 # Starts X exactly as before if the library is missing or does not load, or if
-# this file exists:  @DIR@/disable
+# it is switched off:  chkconfig dcdsleep off
+# Without a dcdsleep flag it counts as on.
 
 DIR=@DIR@
 LIB=$DIR/libdcdsleep.so
+FLAG=/etc/config/dcdsleep
 
-if [ -r "$LIB" ] && [ ! -f "$DIR/disable" ]; then
+USE=yes
+if [ -f "$FLAG" ]; then
+	/sbin/chkconfig dcdsleep || USE=no
+fi
+
+if [ $USE = yes ] && [ -r "$LIB" ]; then
 	# dcd_tmds without arguments only prints its usage and exits with 2.
 	_RLDN32_LIST=$LIB:DEFAULT "$DIR/dcd_tmds" >/dev/null 2>&1
 	if [ $? -eq 2 ]; then

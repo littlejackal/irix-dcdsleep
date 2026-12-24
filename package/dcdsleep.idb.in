@@ -1,0 +1,6 @@
+f 0644 root sys etc/config/dcdsleep etc/config/dcdsleep dcdsleep.sw.base config(noupdate)
+d 0755 root sys usr/lib/dcdsleep usr/lib/dcdsleep dcdsleep.sw.base
+f 0755 root sys usr/lib/dcdsleep/activate usr/lib/dcdsleep/activate dcdsleep.sw.base exitop("/bin/sh $rbase/usr/lib/dcdsleep/activate $rbase") removeop("cd $rbase/var/X11/xdm || exit 1; if ls -l Xservers | grep 'Xservers.dcdsleep$' >/dev/null; then test -h Xservers.dcdsleep-orig -o -f Xservers.dcdsleep-orig || sed 's|/usr/lib/dcdsleep/dcdsleep-X |/usr/bin/X11/X |' Xservers.dcdsleep >Xservers.dcdsleep-orig; mv -f Xservers.dcdsleep-orig Xservers || exit 1; fi; rm -f Xservers.dcdsleep Xservers.dcdsleep-orig $rbase/etc/config/dcdsleep; echo dcdsleep: original X startup restored")
+f 0755 root sys usr/lib/dcdsleep/dcd_tmds usr/lib/dcdsleep/dcd_tmds dcdsleep.sw.base norqs
+f 0755 root sys usr/lib/dcdsleep/dcdsleep-X usr/lib/dcdsleep/dcdsleep-X dcdsleep.sw.base
+f 0755 root sys usr/lib/dcdsleep/libdcdsleep.so usr/lib/dcdsleep/libdcdsleep.so dcdsleep.sw.base norqs

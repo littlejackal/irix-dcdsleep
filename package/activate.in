@@ -1,0 +1,65 @@
+#!/bin/sh
+# Make X start through dcdsleep-X. inst runs this after installing the package.
+#
+# Keeps the current Xservers (a link or a file) as Xservers.dcdsleep-orig, and
+# makes Xservers a link to a changed copy. Safe to run again. X is not
+# restarted. Removing the package puts the original back.
+#
+# usage: activate [root]
+
+XDM=$1/var/X11/xdm
+NEW=Xservers.dcdsleep
+OLD=Xservers.dcdsleep-orig
+START=@DIR@/dcdsleep-X
+
+FLAG=$1/etc/config/dcdsleep
+
+done_msg() {
+	if [ -f "$FLAG" ] && [ "`cat "$FLAG"`" = off ]; then
+		echo "dcdsleep: set up, but switched off (chkconfig dcdsleep on)"
+	else
+		echo "dcdsleep: $*"
+	fi
+}
+
+fail() {
+	echo "dcdsleep: $*" >&2
+	echo "dcdsleep: installed but NOT active; X starts as before" >&2
+	exit 1
+}
+
+cd "$XDM" || fail "$XDM not found"
+
+if [ -h Xservers ] &&
+    [ "`ls -l Xservers | sed 's/.* -> //'`" = $NEW ]; then
+	if grep "^:0 secure $START " $NEW >/dev/null 2>&1; then
+		done_msg "already active"
+		exit 0
+	fi
+	fail "an older copy is active; run its uninstall.sh, then: @DIR@/activate"
+fi
+
+[ -f Xservers ] || fail "$XDM/Xservers not found"
+[ "`grep -c '^:0 secure /usr/bin/X11/X ' Xservers`" = 1 ] ||
+	fail "Xservers does not have the expected server line"
+
+rm -f $NEW $OLD
+sed "s|^:0 secure /usr/bin/X11/X |:0 secure $START |" Xservers >$NEW &&
+chmod 444 $NEW &&
+grep "^:0 secure $START " $NEW >/dev/null || {
+	rm -f $NEW
+	fail "could not write $NEW"
+}
+if [ -h Xservers ]; then
+	ln -s "`ls -l Xservers | sed 's/.* -> //'`" $OLD
+else
+	cp -p Xservers $OLD
+fi || { rm -f $NEW $OLD; fail "could not save the original Xservers"; }
+
+# Replace it in one step, so there is always a valid Xservers.
+rm -f Xservers.new.$$
+ln -s $NEW Xservers.new.$$ && mv -f Xservers.new.$$ Xservers || {
+	rm -f Xservers.new.$$ $NEW $OLD
+	fail "could not switch Xservers"
+}
+done_msg "active the next time X starts"

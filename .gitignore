@@ -5,3 +5,4 @@
 /libdcdsleep.so
 /tests/module.so
 /tests/harness
+/package/*.tardist

@@ -1,4 +1,4 @@
-# irix-dcd-powersave
+# irix-dcdsleep
 
 Lets digital monitors sleep on an SGI with Odyssey graphics and the Dual
 Channel Display (DCD) option.
@@ -15,7 +15,7 @@ and no SGI file is edited.
 
 ## Status
 
-Experimental, and tested on one machine only:
+v1.0.0. Tested on one machine only:
 
 - coyote, an SGI Tezro running IRIX 6.5.30
 - V12 graphics (`gfxinfo`: BUZZ B.2, PB&J 1, 128 MB) with the DCD option
@@ -26,8 +26,9 @@ Experimental, and tested on one machine only:
 | --- | --- |
 | Signal off at the power-off step, back on wake, both monitors | works |
 | One monitor's link off until full sleep, then on again (manual tool) | works |
-| Full sleep and wake of both monitors through the library | not yet tested |
-| Reboot, logout with the links off, video format changes | not yet tested |
+| Full sleep and wake of both monitors through the library | works; awake about 2 seconds after moving the mouse |
+| Loads and starts normally after a reboot | works |
+| Logout with the links off, video format changes | not yet tested |
 
 It relies on an undocumented driver command and hardware register, worked out
 by studying the IRIX 6.5.30 kernel and X server. **It writes to graphics
@@ -37,28 +38,55 @@ other graphics boards. Other IRIX releases are untested.
 
 ## Install
 
-You need the MIPSpro C compiler. As root, on the SGI:
+You need an SGI with Odyssey (V-series) graphics and the DCD option, running
+IRIX 6.5.30, and a root login that works without the display. No compiler is
+needed.
 
-```sh
-cd install
-./install.sh
-```
+1. Download `dcdsleep-1.0.0.tardist` from the
+   [releases page](https://github.com/littlejackal/irix-dcdsleep/releases/latest)
+   and copy it to the SGI. Use binary mode if you copy it with FTP.
 
-The script builds the library, tests it against pretend registers, and stops
-without changing your X setup if anything fails. It then:
+2. If you want 24-bit color or other X server options, set up
+   `/var/X11/xdm/Xservers` first. The package changes a copy of whichever file
+   is in use when you install it.
 
-- adds `/usr/local/dcdsleep`
-- adds `/var/X11/xdm/Xservers.dcdsleep`
-- points the link `/var/X11/xdm/Xservers` at that new file
+3. As root, open the package in Software Manager, or run:
 
-It expects `Xservers` to be a link to a file with a `:0 secure /usr/bin/X11/X`
-line, and stops otherwise.
+   ```sh
+   inst -a -f /path/to/dcdsleep-1.0.0.tardist -I dcdsleep
+   ```
 
-Restart X to start using it. **This closes your desktop session**, so do it from
-a serial console or network login:
+   Look for `dcdsleep: active the next time X starts`. If it says `NOT active`,
+   nothing about how X starts has changed, and the message says why.
+
+4. Reboot, or restart X as described below. Logging out is not enough.
+
+5. Check that the X server has loaded it. You should see a process number
+   followed by `m`:
+
+   ```sh
+   /sbin/fuser /usr/lib/dcdsleep/libdcdsleep.so
+   ```
+
+6. Set the delays, as described below.
+
+Later versions install straight over this one. Keep a copy of the package off
+the SGI, so you can reinstall it after a reformat.
+
+### Restart X without rebooting
+
+**This closes your desktop session.** As root, from a serial console or network
+login:
 
 ```sh
 /etc/init.d/xdm stop
+ps -e | egrep 'xdm|Xsgi'
+```
+
+Repeat the `ps` command until it prints nothing. If the old `xdm` is still
+running, the new one quits. Then:
+
+```sh
 /etc/init.d/xdm start
 ```
 
@@ -77,21 +105,56 @@ their own; the U2417H waits 5 minutes after losing its signal.
 `xset q` still says the display is not capable of DPMS, and `xset dpms` still
 does nothing. This uses IRIX's older screen-saver mechanism instead.
 
+## Switch it off and on
+
+As root, then restart X or reboot:
+
+```sh
+chkconfig dcdsleep off
+chkconfig dcdsleep on
+```
+
+Upgrading or reinstalling keeps your choice.
+
+If you point `Xservers` at another file after installing, run
+`/usr/lib/dcdsleep/activate` as root to add dcdsleep to it.
+
 ## If something goes wrong
 
 As root, from a serial console or network login:
 
 | Problem | Command |
 | --- | --- |
-| Screens stay dark | `/usr/local/dcdsleep/dcd_tmds restore` |
-| Start X without the library | `touch /usr/local/dcdsleep/disable`, then restart X |
-| Remove everything | `/usr/local/dcdsleep/uninstall.sh`, then restart X |
+| Screens stay dark | `/usr/lib/dcdsleep/dcd_tmds restore` |
+| Start X without the library | `chkconfig dcdsleep off`, then restart X |
+| Remove everything | `versions remove dcdsleep`, then restart X |
 
-The start script runs X normally if the library is missing or does not load.
+Removing the package puts your original `Xservers` back. The start script runs X
+normally if the library is missing or does not load. Library errors go to
+`/var/X11/xdm/xdm-errors`, marked `dcdsleep:`.
+
+## Build from source
+
+You need the MIPSpro C compiler and `gendist`, but not root. On the SGI:
+
+```sh
+cd package
+./build.sh
+```
+
+It compiles everything, runs the tests against pretend registers, and leaves the
+`.tardist` in that folder. At the top of `build.sh`, `VERSION` is the release
+number and `BUILD` is the whole number that `inst` compares. `BUILD` must go up
+every time.
+
+`install/install.sh` is an older way to install, without `inst`. It uses
+`/usr/local/dcdsleep` and has its own `uninstall.sh` there. Run that before
+installing the package.
 
 ## What is here
 
 - `dcdsleep.c`: the library
+- `package/`: builds the inst package
 - `install/`: install, start and undo scripts
 - `tests/`: a test program with pretend registers; it touches no hardware
 - `dcd_read.c`: reads three DCD registers
