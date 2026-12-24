@@ -28,6 +28,7 @@ v1.0.0. Tested on one machine only:
 | One monitor's link off until full sleep, then on again (manual tool) | works |
 | Full sleep and wake of both monitors through the library | works; awake about 2 seconds after moving the mouse |
 | Loads and starts normally after a reboot | works |
+| `chkconfig dcdsleep off` and `on`, after restarting X and after a reboot | works |
 | Logout with the links off, video format changes | not yet tested |
 
 > [!WARNING]
@@ -85,8 +86,8 @@ cd dcdsleep-1.0.0
 ./install.sh
 ```
 
-Then reboot or restart X, and set the delays, as described here. To remove it, run
-`/usr/lib/dcdsleep/uninstall.sh` and restart X. Everything else is the same.
+Then reboot or restart X, and set the delays, as described here.
+Everything else is the same.
 
 ### Restart X without rebooting
 
@@ -134,20 +135,35 @@ Upgrading or reinstalling keeps your choice.
 If you point `Xservers` at another file after installing, run
 `/usr/lib/dcdsleep/activate` as root to add dcdsleep to it.
 
-## If something goes wrong
+## If the screens stay dark
 
 As root, from a serial console or network login:
 
-| Problem | Command |
-| --- | --- |
-| Screens stay dark | `/usr/lib/dcdsleep/dcd_tmds restore` |
-| Start X without the library | `chkconfig dcdsleep off`, then restart X |
-| Remove the inst package | `versions remove dcdsleep`, then restart X |
-| Remove a tar.gz install | `/usr/lib/dcdsleep/uninstall.sh`, then restart X |
+```sh
+/usr/lib/dcdsleep/dcd_tmds restore
+```
 
-Removing it either way puts your original `Xservers` back. The start script runs X
-normally if the library is missing or does not load. Library errors go to
+If that does not help, switch dcdsleep off and reboot. X also starts normally
+by itself if the library is missing or does not load. Library errors go to
 `/var/X11/xdm/xdm-errors`, marked `dcdsleep:`.
+
+## Uninstall
+
+As root, use the command that matches how you installed it.
+
+The inst package:
+
+```sh
+versions remove dcdsleep
+```
+
+The tar.gz:
+
+```sh
+/usr/lib/dcdsleep/uninstall.sh
+```
+
+Then restart X or reboot. Both put your original `Xservers` back.
 
 ## Build from source
 
