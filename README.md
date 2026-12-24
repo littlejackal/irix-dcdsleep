@@ -30,11 +30,12 @@ v1.0.0. Tested on one machine only:
 | Loads and starts normally after a reboot | works |
 | Logout with the links off, video format changes | not yet tested |
 
-It relies on an undocumented driver command and hardware register, worked out
-by studying the IRIX 6.5.30 kernel and X server. **It writes to graphics
-hardware. Use it at your own risk**, and only if you can get a root shell
-without the display, such as on a serial console. Do not expect it to work with
-other graphics boards. Other IRIX releases are untested.
+> [!WARNING]
+> It relies on an undocumented driver command and hardware register, worked out
+> by studying the IRIX 6.5.30 kernel and X server. **It writes to graphics
+> hardware. Use it at your own risk**, and only if you can get a root shell
+> without the display, such as on a serial console. Do not expect it to work with
+> other graphics boards. Other IRIX releases are untested.
 
 ## Install
 
