@@ -15,7 +15,7 @@ and no SGI file is edited.
 
 ## Status
 
-v1.0.0. Tested on one machine only:
+v1.1.0. Tested on one machine only:
 
 - coyote, an SGI Tezro running IRIX 6.5.30
 - V12 graphics (`gfxinfo`: BUZZ B.2, PB&J 1, 128 MB) with the DCD option
@@ -29,6 +29,7 @@ v1.0.0. Tested on one machine only:
 | Full sleep and wake of both monitors through the library | works; awake about 2 seconds after moving the mouse |
 | Loads and starts normally after a reboot | works |
 | `chkconfig dcdsleep off` and `on`, after restarting X and after a reboot | works |
+| Log lines when the links switch (new in v1.1.0) | passes with pretend registers; not yet tested in a running X server |
 | Logout with the links off, video format changes | not yet tested |
 
 > [!WARNING]
@@ -48,7 +49,7 @@ You need an SGI with Odyssey (V-series) graphics and the DCD option, running
 IRIX 6.5.30, and a root login that works without the display. No compiler is
 needed.
 
-1. Download `dcdsleep-1.0.0.tardist` from the
+1. Download `dcdsleep-1.1.0.tardist` from the
    [releases page](https://github.com/littlejackal/irix-dcdsleep/releases/latest)
    and copy it to the SGI. Use binary mode if you copy it with FTP.
 
@@ -59,7 +60,7 @@ needed.
 3. As root, open the package in Software Manager, or run:
 
    ```sh
-   inst -a -f /path/to/dcdsleep-1.0.0.tardist -I dcdsleep
+   inst -a -f /path/to/dcdsleep-1.1.0.tardist -I dcdsleep
    ```
 
    Look for `dcdsleep: active the next time X starts`. If it says `NOT active`,
@@ -81,12 +82,12 @@ the SGI, so you can reinstall it after a reformat.
 
 ### Install from the tar.gz instead
 
-If you would rather not use `inst`, `dcdsleep-1.0.0.tar.gz` has the same programs
+If you would rather not use `inst`, `dcdsleep-1.1.0.tar.gz` has the same programs
 and its own scripts. Use one or the other, not both. As root:
 
 ```sh
-gzip -dc dcdsleep-1.0.0.tar.gz | tar xf -
-cd dcdsleep-1.0.0
+gzip -dc dcdsleep-1.1.0.tar.gz | tar xf -
+cd dcdsleep-1.1.0
 ./install.sh
 ```
 
