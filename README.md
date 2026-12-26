@@ -29,7 +29,7 @@ v1.1.0. Tested on one machine only:
 | Full sleep and wake of both monitors through the library | works; awake about 2 seconds after moving the mouse |
 | Loads and starts normally after a reboot | works |
 | `chkconfig dcdsleep off` and `on`, after restarting X and after a reboot | works |
-| Log lines when the links switch (new in v1.1.0) | passes with pretend registers; not yet tested in a running X server |
+| Log lines when the links switch (new in v1.1.0) | works |
 | Logout with the links off, video format changes | not yet tested |
 
 > [!WARNING]
