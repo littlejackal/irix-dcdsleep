@@ -128,7 +128,7 @@ does nothing. This uses IRIX's older screen-saver mechanism instead.
 ## See when the links switched
 
 The library adds a line to `/var/X11/xdm/xdm-errors` each time it switches the
-links off or on (v1.0.1 and later):
+links off or on (v1.1.0 and later):
 
 ```
 dcdsleep: 2026-12-26 14:05:12 EST DVI links off

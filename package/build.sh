@@ -7,7 +7,7 @@
 # whole numbers, so it gets BUILD instead: YYMMDDNNN, where NNN counts that
 # day's builds from 001. BUILD must go up every time.
 
-VERSION=1.0.1
+VERSION=1.1.0
 BUILD=261226002
 DIR=/usr/lib/dcdsleep
 SRC=..
