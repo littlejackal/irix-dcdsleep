@@ -125,6 +125,19 @@ their own; the U2417H waits 5 minutes after losing its signal.
 `xset q` still says the display is not capable of DPMS, and `xset dpms` still
 does nothing. This uses IRIX's older screen-saver mechanism instead.
 
+## See when the links switched
+
+The library adds a line to `/var/X11/xdm/xdm-errors` each time it switches the
+links off or on (v1.1.0 and later):
+
+```
+dcdsleep: 2026-12-26 14:05:12 EST DVI links off
+dcdsleep: 2026-12-26 15:40:03 EST DVI links on
+```
+
+These are the times the DVI signal stopped and returned. A monitor may go to
+sleep later, after its own delay.
+
 ## Switch it off and on
 
 As root, then restart X or reboot:
@@ -148,8 +161,8 @@ As root, from a serial console or network login:
 ```
 
 If that does not help, switch dcdsleep off and reboot. X also starts normally
-by itself if the library is missing or does not load. Library errors go to
-`/var/X11/xdm/xdm-errors`, marked `dcdsleep:`.
+by itself if the library is missing or does not load. Library messages and
+errors go to `/var/X11/xdm/xdm-errors`, marked `dcdsleep:`.
 
 ## Uninstall
 

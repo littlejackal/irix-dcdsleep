@@ -15,7 +15,9 @@
  */
 #include <errno.h>
 #include <stdarg.h>
+#include <stdio.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 #define SET_BLANKING    0x6f64001e      /* ODSY_BRDMGR_SET_BLANKING */
@@ -50,9 +52,20 @@ extern int _ioctl(int, int, ...);       /* libc's own name for ioctl */
 static int links_off;                   /* we switched the links off */
 static int normal = TMDS_ON;            /* value to put back */
 
+/* Adds one line, with the local time, to the X server's error log. */
 static void say(const char *text)
 {
-    write(2, text, strlen(text));       /* the X server's error log */
+    char when[40], line[160];
+    struct tm tm;
+    time_t now = time(NULL);
+
+    /* localtime() would overwrite a result the X server may be using. */
+    if (!localtime_r(&now, &tm)
+        || !strftime(when, sizeof(when), "%Y-%m-%d %H:%M:%S %Z", &tm))
+        strcpy(when, "(no time)");
+    /* Both strings are short and fixed in form, so this always fits. */
+    sprintf(line, "dcdsleep: %s %.80s\n", when, text);
+    write(2, line, strlen(line));       /* one call keeps the line whole */
 }
 
 /* Returns the register value (0 for a write), or -1 on failure. */
@@ -72,6 +85,13 @@ static int tmds(int fd, int op, int value)
     return op == OP_READ_REG ? cmd.value : 0;
 }
 
+/* The register reads back as on. */
+static void now_on(void)
+{
+    links_off = 0;
+    say("DVI links on");
+}
+
 static void switch_on(int fd)
 {
     int try, now;
@@ -80,16 +100,16 @@ static void switch_on(int fd)
         now = tmds(fd, OP_READ_REG, 0);
         /* Loading a video format also switches the links on: keep its value. */
         if (now == TMDS_ON || now == TMDS_ON_FAST) {
-            links_off = 0;
+            now_on();
             return;
         }
         tmds(fd, OP_WRITE_REG, normal);
     }
     now = tmds(fd, OP_READ_REG, 0);
     if (now == TMDS_ON || now == TMDS_ON_FAST)
-        links_off = 0;
+        now_on();
     else
-        say("dcdsleep: cannot switch the DVI links on\n");
+        say("cannot switch the DVI links on");
 }
 
 static void switch_off(int fd)
@@ -98,15 +118,17 @@ static void switch_off(int fd)
 
     if (now != TMDS_ON && now != TMDS_ON_FAST) {
         if (!links_off)
-            say("dcdsleep: unexpected TMDS value, leaving the links alone\n");
+            say("unexpected TMDS value, leaving the links alone");
         return;
     }
     normal = now;
     links_off = 1;
     if (tmds(fd, OP_WRITE_REG, TMDS_OFF) < 0
         || tmds(fd, OP_READ_REG, 0) != TMDS_OFF) {
-        say("dcdsleep: cannot switch the DVI links off\n");
+        say("cannot switch the DVI links off");
         switch_on(fd);
+    } else {
+        say("DVI links off");
     }
 }
 

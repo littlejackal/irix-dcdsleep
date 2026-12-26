@@ -94,6 +94,7 @@ load an extra library ahead of the standard ones with `_RLDN32_LIST`, and
   newly loaded video format has already switched the links on, it keeps that
   format's value.
 - If the register holds a value it does not recognize, it leaves it alone.
+- It logs each switch, with the time, only after reading the register back.
 
 It uses the server's own attached descriptor, so it needs no extra process and
 reacts at the moment the server blanks or wakes the screen.
