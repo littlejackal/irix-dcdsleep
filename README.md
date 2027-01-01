@@ -30,7 +30,7 @@ v1.2.0. Tested on one machine only:
 | Loads and starts normally after a reboot | works |
 | `chkconfig dcdsleep off` and `on`, after restarting X and after a reboot | works |
 | Log lines when the links switch (new in v1.1.0) | works |
-| `dcdsleep status` (new in v1.2.0) | passes with a pretend driver; not yet tested on the hardware |
+| `dcdsleep status` with the links off and on (new in v1.2.0) | works |
 | Logout with the links off, video format changes | not yet tested |
 
 > [!WARNING]
