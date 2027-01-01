@@ -7,8 +7,8 @@
 # whole numbers, so it gets BUILD instead: YYMMDDNNN, where NNN counts that
 # day's builds from 001. BUILD must go up every time.
 
-VERSION=1.1.0
-BUILD=261226002
+VERSION=1.2.0
+BUILD=261231001
 DIR=/usr/lib/dcdsleep
 SRC=..
 WORK=/usr/tmp/dcdsleep.package.$$
@@ -24,20 +24,27 @@ fail() {
 umask 022
 mkdir "$WORK" || fail "cannot create $WORK"
 S=$WORK/root$DIR
-mkdir -p "$S" "$WORK/root/etc/config" "$WORK/dist" || fail "cannot create the staging folders"
+B=$WORK/root/usr/bin
+mkdir -p "$S" "$B" "$WORK/root/etc/config" "$WORK/dist" || fail "cannot create the staging folders"
 
 cc -n32 -shared -o "$S/libdcdsleep.so" $SRC/dcdsleep.c &&
-cc -n32 -o "$S/dcd_tmds" $SRC/dcd_tmds.c &&
+cc -n32 -o "$B/dcdsleep" $SRC/dcdsleep-cmd.c &&
 cc -n32 -shared -o "$WORK/module.so" $SRC/tests/module.c &&
-cc -n32 -o "$WORK/harness" $SRC/tests/harness.c || fail "compile failed"
+cc -n32 -o "$WORK/harness" $SRC/tests/harness.c &&
+cc -n32 -Dopen=fake_open -Dioctl=fake_ioctl -Dgeteuid=fake_geteuid \
+	-o "$WORK/fake_dcdsleep" \
+	$SRC/dcdsleep-cmd.c $SRC/tests/fakedcd.c || fail "compile failed"
+rm -f dcdsleep-cmd.o fakedcd.o
 
 _RLDN32_LIST="$S/libdcdsleep.so:DEFAULT" "$WORK/harness" "$WORK/module.so" ||
 	fail "tests failed"
+$SRC/tests/command.sh "$WORK/fake_dcdsleep" || fail "command tests failed"
 
 sed "s|@DIR@|$DIR|g" activate.in >"$S/activate" &&
 sed -e "s|@DIR@|$DIR|g" -e "s|@X@|/usr/bin/X11/X|g" \
+	-e "s|@CMD@|/usr/bin/dcdsleep|g" \
 	$SRC/install/dcdsleep-X.in >"$S/dcdsleep-X" &&
-chmod 755 "$S"/* &&
+chmod 755 "$S"/* "$B/dcdsleep" &&
 echo on >"$WORK/root/etc/config/dcdsleep" &&
 sed -e "s|@VERSION@|$VERSION|g" -e "s|@BUILD@|$BUILD|g" dcdsleep.spec >"$WORK/spec" &&
 LC_ALL=C sort -k 5,6 dcdsleep.idb.in >"$WORK/idb" || fail "could not prepare the files"

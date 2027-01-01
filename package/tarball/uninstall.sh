@@ -32,4 +32,5 @@ fi
 rm -f Xservers.dcdsleep $OLD "$ROOT/etc/config/dcdsleep"
 rm -f "$DIR/activate" "$DIR/dcdsleep-X" "$DIR/dcd_tmds" \
 	"$DIR/libdcdsleep.so" "$DIR/uninstall.sh"
+rm -f "$ROOT/usr/bin/dcdsleep"
 rmdir "$DIR" && echo "Removed dcdsleep. Restart X or reboot to finish."

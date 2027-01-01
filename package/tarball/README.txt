@@ -19,6 +19,9 @@ SET THE DELAYS
   Use the Screen Saver control panel with the power saver on, or run
   "xset s 300 1200": seconds until the saver, then seconds to power-off.
 
+SEE WHETHER THE MONITORS HAVE A SIGNAL
+      dcdsleep status
+
 SWITCH IT OFF OR ON
   As root, then restart X or reboot:
 
@@ -28,7 +31,7 @@ SWITCH IT OFF OR ON
 IF THE SCREENS STAY DARK
   As root, from a serial console or network login:
 
-      /usr/lib/dcdsleep/dcd_tmds restore
+      dcdsleep restore
 
 REMOVE
   As root, then restart X or reboot:

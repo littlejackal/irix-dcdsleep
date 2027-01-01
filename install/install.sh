@@ -43,7 +43,7 @@ echo "Building..."
 umask 022
 mkdir "$WORK" || fail "cannot create $WORK"
 cc -n32 -shared -o "$WORK/libdcdsleep.so" $SRC/dcdsleep.c 2>"$WORK/log" &&
-cc -n32 -o "$WORK/dcd_tmds" $SRC/dcd_tmds.c 2>>"$WORK/log" &&
+cc -n32 -o "$WORK/dcdsleep" $SRC/dcdsleep-cmd.c 2>>"$WORK/log" &&
 cc -n32 -shared -o "$WORK/module.so" $SRC/tests/module.c 2>>"$WORK/log" &&
 cc -n32 -o "$WORK/harness" $SRC/tests/harness.c 2>>"$WORK/log" ||
 	{ cat "$WORK/log" >&2; fail "build failed"; }
@@ -56,14 +56,15 @@ _RLDN32_LIST="$WORK/libdcdsleep.so:DEFAULT" "$WORK/harness" \
 echo "Installing..."
 [ -d "$ROOT/usr/local" ] || mkdir "$ROOT/usr/local" || fail "no /usr/local"
 mkdir "$DIR" || fail "cannot create $DIR"
-sed -e "s|@DIR@|$DIR|g" -e "s|@X@|$X|g" dcdsleep-X.in >"$DIR/dcdsleep-X" &&
+sed -e "s|@DIR@|$DIR|g" -e "s|@X@|$X|g" \
+	-e "s|@CMD@|$DIR/dcdsleep|g" dcdsleep-X.in >"$DIR/dcdsleep-X" &&
 sed -e "s|@DIR@|$DIR|g" -e "s|@XDM@|$XDM|g" uninstall.sh.in \
 	>"$DIR/uninstall.sh" &&
-cp "$WORK/libdcdsleep.so" "$WORK/dcd_tmds" "$DIR" &&
+cp "$WORK/libdcdsleep.so" "$WORK/dcdsleep" "$DIR" &&
 echo "$TARGET" >"$DIR/original-target" &&
 sed "s|^:0 secure /usr/bin/X11/X |:0 secure $DIR/dcdsleep-X |" \
 	"$XDM/$TARGET" >"$XDM/Xservers.dcdsleep" &&
-chmod 755 "$DIR" "$DIR/dcdsleep-X" "$DIR/uninstall.sh" "$DIR/dcd_tmds" \
+chmod 755 "$DIR" "$DIR/dcdsleep-X" "$DIR/uninstall.sh" "$DIR/dcdsleep" \
 	"$DIR/libdcdsleep.so" &&
 chmod 444 "$XDM/Xservers.dcdsleep" "$DIR/original-target" &&
 grep "^:0 secure $DIR/dcdsleep-X " "$XDM/Xservers.dcdsleep" >/dev/null || {

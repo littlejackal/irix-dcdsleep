@@ -1,12 +1,16 @@
 /*
- * dcd_tmds - briefly change the DCD board's TMDS control register, then put
- * it back.
+ * dcdsleep - show whether the DCD board's DVI (TMDS) links are on, or briefly
+ * change their control register, then put it back.
  *
- * EXPERIMENTAL: THIS WRITES A HARDWARE REGISTER. The meaning of its bits is
- * inferred, not documented. Read README.md and how-it-works.md first.
+ * EXPERIMENTAL: "hold" AND "restore" WRITE A HARDWARE REGISTER. The meaning of
+ * its bits is inferred, not documented. Read README.md and how-it-works.md
+ * first.
  *
- * usage: dcd_tmds hold VALUE SECONDS   write VALUE, wait, restore 0xff
- *        dcd_tmds restore              write 0xff now
+ * usage: dcdsleep status               say if the links are on; writes nothing
+ *        dcdsleep restore              write 0xff now
+ *        dcdsleep hold VALUE SECONDS   for testing: write VALUE, wait, restore
+ *
+ * "restore" and "hold" need root. Anyone can run "status".
  *
  * 0xff is the value the X server programs for the current video format
  * (it uses 0xbb for faster pixel clocks). "hold" refuses to start unless the
@@ -30,6 +34,8 @@
 #define DEV_CONTROL     0x1f
 #define REG_TMDS        6
 #define NORMAL          0xff
+#define NORMAL_FAST     0xbb            /* above 165 MHz */
+#define LINKS_OFF       0x00
 #define MAP_ALIGN       0x4000UL
 #define MAP_ROOM        0x40000UL
 
@@ -117,25 +123,51 @@ static int restore(int fd)
         }
         sleep(1);
     }
-    fprintf(stderr, "RESTORE FAILED: run \"dcd_tmds restore\" again\n");
+    fprintf(stderr, "RESTORE FAILED: run \"dcdsleep restore\" again\n");
+    return 1;
+}
+
+static int status(int fd)
+{
+    int now = tmds(fd, OP_READ_REG, 0);
+
+    if (now == NORMAL || now == NORMAL_FAST) {
+        printf("DVI links on\n");
+        return 0;
+    }
+    if (now == LINKS_OFF) {
+        printf("DVI links off\n");
+        return 0;
+    }
+    if (now < 0)
+        fprintf(stderr, "cannot read the TMDS register\n");
+    else
+        fprintf(stderr, "unexpected TMDS value 0x%02x\n", now);
     return 1;
 }
 
 int main(int argc, char **argv)
 {
     int fd, now, i, value = 0, seconds = 0, hold = 0, failed = 0;
+    int show = argc == 2 && strcmp(argv[1], "status") == 0;
 
     if (argc == 4 && strcmp(argv[1], "hold") == 0) {
         hold = 1;
         value = (int)strtol(argv[2], NULL, 0);
         seconds = atoi(argv[3]);
     }
-    if ((!hold && !(argc == 2 && strcmp(argv[1], "restore") == 0))
+    if ((!hold && !show && !(argc == 2 && strcmp(argv[1], "restore") == 0))
         || value < 0 || value > 0xff
         || (hold && (seconds < 1 || seconds > 900))) {
-        fprintf(stderr, "usage: dcd_tmds hold VALUE SECONDS(1-900)\n"
-                        "       dcd_tmds restore\n");
+        fprintf(stderr, "usage: dcdsleep status\n"
+                        "       dcdsleep restore\n"
+                        "       dcdsleep hold VALUE SECONDS(1-900)\n");
         return 2;
+    }
+    if (!show && geteuid() != 0) {
+        fprintf(stderr, "dcdsleep: %s must be run with root privileges\n",
+                argv[1]);
+        return 1;
     }
 
     signal(SIGHUP, on_signal);
@@ -148,6 +180,11 @@ int main(int argc, char **argv)
     if (fd < 0) {
         perror("attach");
         return 1;
+    }
+    if (show) {
+        failed = status(fd);
+        close(fd);
+        return failed;
     }
     if (hold) {
         now = tmds(fd, OP_READ_REG, 0);

@@ -78,7 +78,7 @@ The driver runs operations 6 and 7 as whole transactions, under the same lock as
 its own DCD blanking code. If one fails, it resets the I2C bus.
 
 A program can send this after opening `/dev/opengl` and attaching to board 0
-with `GFX_ATTACH_BOARD`, as `dcd_read.c` and `dcd_tmds.c` do. It must not send
+with `GFX_ATTACH_BOARD`, as `dcd_read.c` and `dcdsleep-cmd.c` do. It must not send
 the board management commands, such as `GFX_INITIALIZE` or `GFX_START`.
 
 ## The library
