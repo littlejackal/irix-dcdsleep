@@ -15,7 +15,7 @@ and no SGI file is edited.
 
 ## Status
 
-v1.1.0. Tested on one machine only:
+v1.2.0. Tested on one machine only:
 
 - coyote, an SGI Tezro running IRIX 6.5.30
 - V12 graphics (`gfxinfo`: BUZZ B.2, PB&J 1, 128 MB) with the DCD option
@@ -30,6 +30,7 @@ v1.1.0. Tested on one machine only:
 | Loads and starts normally after a reboot | works |
 | `chkconfig dcdsleep off` and `on`, after restarting X and after a reboot | works |
 | Log lines when the links switch (new in v1.1.0) | works |
+| `dcdsleep status` (new in v1.2.0) | passes with a pretend driver; not yet tested on the hardware |
 | Logout with the links off, video format changes | not yet tested |
 
 > [!WARNING]
@@ -49,7 +50,7 @@ You need an SGI with Odyssey (V-series) graphics and the DCD option, running
 IRIX 6.5.30, and a root login that works without the display. No compiler is
 needed.
 
-1. Download `dcdsleep-1.1.0.tardist` from the
+1. Download `dcdsleep-1.2.0.tardist` from the
    [releases page](https://github.com/littlejackal/irix-dcdsleep/releases/latest)
    and copy it to the SGI. Use binary mode if you copy it with FTP.
 
@@ -60,7 +61,7 @@ needed.
 3. As root, open the package in Software Manager, or run:
 
    ```sh
-   inst -a -f /path/to/dcdsleep-1.1.0.tardist -I dcdsleep
+   inst -a -f /path/to/dcdsleep-1.2.0.tardist -I dcdsleep
    ```
 
    Look for `dcdsleep: active the next time X starts`. If it says `NOT active`,
@@ -82,12 +83,12 @@ the SGI, so you can reinstall it after a reformat.
 
 ### Install from the tar.gz instead
 
-If you would rather not use `inst`, `dcdsleep-1.1.0.tar.gz` has the same programs
+If you would rather not use `inst`, `dcdsleep-1.2.0.tar.gz` has the same programs
 and its own scripts. Use one or the other, not both. As root:
 
 ```sh
-gzip -dc dcdsleep-1.1.0.tar.gz | tar xf -
-cd dcdsleep-1.1.0
+gzip -dc dcdsleep-1.2.0.tar.gz | tar xf -
+cd dcdsleep-1.2.0
 ./install.sh
 ```
 
@@ -126,6 +127,18 @@ their own; the U2417H waits 5 minutes after losing its signal.
 `xset q` still says the display is not capable of DPMS, and `xset dpms` still
 does nothing. This uses IRIX's older screen-saver mechanism instead.
 
+## See whether the monitors are asleep
+
+From a network login, so that you don't wake them (v1.2.0 and later):
+
+```sh
+dcdsleep status
+```
+
+It prints `DVI links off` or `DVI links on`. It asks the board and changes
+nothing. Off means that the monitors have no signal: they are asleep, or will
+be after their own delay. The board cannot tell which.
+
 ## See when the links switched
 
 The library adds a line to `/var/X11/xdm/xdm-errors` each time it switches the
@@ -158,8 +171,11 @@ If you point `Xservers` at another file after installing, run
 As root, from a serial console or network login:
 
 ```sh
-/usr/lib/dcdsleep/dcd_tmds restore
+dcdsleep restore
 ```
+
+Before v1.2.0 the command was `/usr/lib/dcdsleep/dcd_tmds`. That path still
+works.
 
 If that does not help, switch dcdsleep off and reboot. X also starts normally
 by itself if the library is missing or does not load. Library messages and
@@ -197,6 +213,12 @@ It compiles everything, runs the tests against pretend registers, and leaves the
 number and `BUILD` is the whole number that `inst` compares. `BUILD` must go up
 every time.
 
+| Release | inst version |
+| --- | --- |
+| v1.2.0 | 261231001 |
+| v1.1.0 | 261226002 |
+| v1.0.0 | 261224002 |
+
 `install/install.sh` is an older way to install, without `inst`. It uses
 `/usr/local/dcdsleep` and has its own `uninstall.sh` there. Run that before
 installing the package.
@@ -208,7 +230,7 @@ installing the package.
 - `install/`: install, start and undo scripts
 - `tests/`: a test program with pretend registers; it touches no hardware
 - `dcd_read.c`: reads three DCD registers
-- `dcd_tmds.c`: switches links off for a set time, then on again
+- `dcdsleep-cmd.c`: the `dcdsleep` command, installed in `/usr/bin`
 - `vc_probe.c`: shows what the X server reports about each video channel
 - `how-it-works.md`: the details, and how they were worked out
 

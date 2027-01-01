@@ -26,6 +26,6 @@ else
 fi
 
 rm -f "$XDM/Xservers.dcdsleep"
-rm -f "$DIR/libdcdsleep.so" "$DIR/dcd_tmds" "$DIR/dcdsleep-X" \
+rm -f "$DIR/libdcdsleep.so" "$DIR/dcdsleep" "$DIR/dcdsleep-X" \
 	"$DIR/original-target" "$DIR/disable" "$DIR/uninstall.sh"
 rmdir "$DIR" && echo "Removed $DIR. Restart X to finish."

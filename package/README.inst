@@ -13,7 +13,11 @@ To switch it off or on, run this as root, then restart X or reboot:
 
 Set the delays in the Screen Saver control panel, with the power saver on.
 
+To see whether the DVI links are off, for example from a network login:
+
+    dcdsleep status
+
 If the screens ever stay dark, run this as root from a serial console or
 network login:
 
-    /usr/lib/dcdsleep/dcd_tmds restore
+    dcdsleep restore

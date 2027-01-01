@@ -16,8 +16,8 @@ if [ -f "$FLAG" ]; then
 fi
 
 if [ $USE = yes ] && [ -r "$LIB" ]; then
-	# dcd_tmds without arguments only prints its usage and exits with 2.
-	_RLDN32_LIST=$LIB:DEFAULT "$DIR/dcd_tmds" >/dev/null 2>&1
+	# dcdsleep without arguments only prints its usage and exits with 2.
+	_RLDN32_LIST=$LIB:DEFAULT "@CMD@" >/dev/null 2>&1
 	if [ $? -eq 2 ]; then
 		_RLDN32_LIST=$LIB:DEFAULT
 		export _RLDN32_LIST
