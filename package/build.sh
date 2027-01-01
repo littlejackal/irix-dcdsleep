@@ -31,7 +31,8 @@ cc -n32 -shared -o "$S/libdcdsleep.so" $SRC/dcdsleep.c &&
 cc -n32 -o "$B/dcdsleep" $SRC/dcdsleep-cmd.c &&
 cc -n32 -shared -o "$WORK/module.so" $SRC/tests/module.c &&
 cc -n32 -o "$WORK/harness" $SRC/tests/harness.c &&
-cc -n32 -Dopen=fake_open -Dioctl=fake_ioctl -o "$WORK/fake_dcdsleep" \
+cc -n32 -Dopen=fake_open -Dioctl=fake_ioctl -Dgeteuid=fake_geteuid \
+	-o "$WORK/fake_dcdsleep" \
 	$SRC/dcdsleep-cmd.c $SRC/tests/fakedcd.c || fail "compile failed"
 rm -f dcdsleep-cmd.o fakedcd.o
 

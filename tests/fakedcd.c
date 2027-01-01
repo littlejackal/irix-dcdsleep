@@ -1,11 +1,13 @@
 /*
- * Pretend graphics driver for testing the dcdsleep command. Build it together with the
- * program, so that no call can reach the hardware:
+ * Pretend graphics driver for testing the dcdsleep command. Build it together
+ * with the program, so that no call can reach the hardware:
  *
- *   cc -n32 -Dopen=fake_open -Dioctl=fake_ioctl dcdsleep-cmd.c tests/fakedcd.c
+ *   cc -n32 -Dopen=fake_open -Dioctl=fake_ioctl \
+ *      -Dgeteuid=fake_geteuid dcdsleep-cmd.c tests/fakedcd.c
  *
  * FAKE_TMDS is the register's value; without it, every read fails. A write
- * prints "WRITE", so a test can tell that one happened.
+ * prints "WRITE", so a test can tell that one happened. The user is root unless
+ * FAKE_UID says otherwise.
  */
 #include <errno.h>
 #include <fcntl.h>
@@ -14,9 +16,17 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <sys/types.h>
 #include <sys/ioctl.h>
 
 static int written = -1;
+
+uid_t geteuid(void)                             /* really fake_geteuid */
+{
+    char *uid = getenv("FAKE_UID");
+
+    return uid ? (uid_t)atoi(uid) : 0;
+}
 
 int open(const char *path, int flags, ...)      /* really fake_open */
 {

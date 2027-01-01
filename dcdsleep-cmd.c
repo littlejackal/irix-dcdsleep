@@ -10,6 +10,8 @@
  *        dcdsleep restore              write 0xff now
  *        dcdsleep hold VALUE SECONDS   for testing: write VALUE, wait, restore
  *
+ * "restore" and "hold" need root. Anyone can run "status".
+ *
  * 0xff is the value the X server programs for the current video format
  * (it uses 0xbb for faster pixel clocks). "hold" refuses to start unless the
  * register reads 0xff, and restores on normal exit, HUP, INT, TERM and ALRM.
@@ -161,6 +163,11 @@ int main(int argc, char **argv)
                         "       dcdsleep restore\n"
                         "       dcdsleep hold VALUE SECONDS(1-900)\n");
         return 2;
+    }
+    if (!show && geteuid() != 0) {
+        fprintf(stderr, "dcdsleep: %s must be run with root privileges\n",
+                argv[1]);
+        return 1;
     }
 
     signal(SIGHUP, on_signal);

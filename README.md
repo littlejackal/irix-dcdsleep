@@ -135,9 +135,9 @@ From a network login, so that you don't wake them (v1.2.0 and later):
 dcdsleep status
 ```
 
-It prints `DVI links off` or `DVI links on`. It asks the board and changes
-nothing. Off means that the monitors have no signal: they are asleep, or will
-be after their own delay. The board cannot tell which.
+It prints `DVI links off` or `DVI links on`. It asks the board, changes nothing,
+and does not need root. Off means that the monitors have no signal: they are
+asleep, or will be after their own delay. The board cannot tell which.
 
 ## See when the links switched
 

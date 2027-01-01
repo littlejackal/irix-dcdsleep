@@ -30,6 +30,13 @@ check "restore still writes" 0 "WRITE 0xff
 restored: tmds=0xff" restore
 check "hold refuses an unexpected value" 1 \
 	"tmds reads 18, not 0xff: nothing written" hold 0 1
+FAKE_TMDS=0 FAKE_UID=100; export FAKE_UID
+check "status works without root" 0 "DVI links off" status
+check "restore needs root" 1 \
+	"dcdsleep: restore must be run with root privileges" restore
+check "hold needs root" 1 \
+	"dcdsleep: hold must be run with root privileges" hold 0 1
+unset FAKE_UID
 unset FAKE_TMDS
 check "status: failed read" 1 "cannot read the TMDS register" status
 
